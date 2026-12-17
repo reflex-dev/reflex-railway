@@ -11,6 +11,7 @@ locally and on Railway:
 import os
 
 import reflex as rx
+from reflex_base.constants.installer import PackageJson
 
 
 def database_url() -> str:
@@ -25,6 +26,16 @@ def database_url() -> str:
             return "postgresql+psycopg://" + url.removeprefix(scheme)
     return url or "sqlite:///reflex.db"
 
+
+# Reflex re-adds its own pins after the frozen install. Keep the router
+# packages aligned until Reflex ships patched defaults. The lockfile uses
+# minimatch 6.2.3 because fs-routes needs makeRe, removed in minimatch 11.
+if PackageJson.DEPENDENCIES["react-router"] == "8.4.0":
+    PackageJson._react_router_version = "8.5.3"
+    PackageJson.DEV_DEPENDENCIES["@react-router/dev"] = "8.5.3"
+    PackageJson.DEV_DEPENDENCIES["@react-router/fs-routes"] = "8.5.3"
+if PackageJson.DEV_DEPENDENCIES["vite"] in {"8.3.2", "8.3.5"}:
+    PackageJson.DEV_DEPENDENCIES["vite"] = "8.3.7"
 
 config = rx.Config(
     app_name="app",
